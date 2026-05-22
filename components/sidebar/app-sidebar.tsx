@@ -1,7 +1,7 @@
 "use client"
 
 import { useMemo, useState } from "react"
-import { Trash2, Plus } from "lucide-react"
+import { ClipboardList, Trash2, Plus } from "lucide-react"
 import {
   Sidebar as UISidebar,
   SidebarContent,
@@ -27,6 +27,8 @@ interface AppSidebarProps {
   onSelectSession: (id: string) => void
   onDeleteSession: (id: string) => void
   onNewChat: () => void
+  onOpenTasks: () => void
+  isTasksActive: boolean
 }
 
 export function AppSidebar({
@@ -35,6 +37,8 @@ export function AppSidebar({
   onSelectSession,
   onDeleteSession,
   onNewChat,
+  onOpenTasks,
+  isTasksActive,
 }: AppSidebarProps) {
   const [query, setQuery] = useState("")
 
@@ -60,6 +64,20 @@ export function AppSidebar({
       </SidebarHeader>
 
       <SidebarContent>
+        <SidebarGroup>
+          <SidebarGroupLabel>Workspace</SidebarGroupLabel>
+          <SidebarGroupContent>
+            <SidebarMenu>
+              <SidebarMenuItem>
+                <SidebarMenuButton isActive={isTasksActive} onClick={onOpenTasks} title="Task Tracker">
+                  <ClipboardList className="w-4 h-4" />
+                  <span>Task Tracker</span>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+            </SidebarMenu>
+          </SidebarGroupContent>
+        </SidebarGroup>
+
         <SidebarGroup>
           <SidebarGroupLabel>Sessions</SidebarGroupLabel>
           <SidebarGroupContent>
@@ -98,5 +116,4 @@ export function AppSidebar({
     </UISidebar>
   )
 }
-
 
