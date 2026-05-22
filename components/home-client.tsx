@@ -3,15 +3,13 @@
 import { useState, useEffect, Suspense } from "react"
 import { ChatInterface } from "@/components/chat/chat-interface"
 import { AppSidebar } from "@/components/sidebar/app-sidebar"
-import { useMediaQuery } from "@/hooks/use-media-query"
 import { SidebarProvider, SidebarInset } from "@/components/ui/sidebar"
 import { CommandMenu } from "@/features/command-menu/command-menu"
+import { TaskTracker } from "@/features/task-tracker/task-tracker"
 import { SettingsModal } from "@/components/settings-modal"
 import { storage } from "@/lib/storage"
 
 export function HomeClient() {
-  const isMobile = useMediaQuery("(max-width: 768px)")
-  const [isSidebarOpen, setIsSidebarOpen] = useState(!isMobile)
   const [chatSessions, setChatSessions] = useState<Array<{ id: string; title: string; timestamp: number }>>([])
   const [currentSessionId, setCurrentSessionId] = useState<string | null>(null)
   const [settingsOpen, setSettingsOpen] = useState(false)
@@ -20,14 +18,9 @@ export function HomeClient() {
     const saved = localStorage.getItem("chat-sessions")
     if (saved) {
       const sessions = JSON.parse(saved)
-      setChatSessions(sessions)
+      queueMicrotask(() => setChatSessions(sessions))
     }
   }, [])
-  useEffect(() => {
-    if (isMobile) {
-      setIsSidebarOpen(false)
-    }
-  }, [currentSessionId, isMobile])
 
   const handleNewChat = () => {
     const newSession = {
@@ -69,6 +62,7 @@ export function HomeClient() {
         onSelectSession={handleSelectSession}
         onDeleteSession={handleDeleteSession}
         onNewChat={handleNewChat}
+        onOpenTracker={() => setCurrentSessionId(null)}
       />
       <SidebarInset>
         <div className="flex h-screen bg-background text-foreground overflow-hidden">
@@ -77,9 +71,7 @@ export function HomeClient() {
               {currentSessionId ? (
                 <ChatInterface sessionId={currentSessionId} onNewChat={handleNewChat} />
               ) : (
-                <div className="flex-1 flex items-center justify-center text-muted-foreground">
-                  Select a chat from the sidebar or start a new chat
-                </div>
+                <TaskTracker />
               )}
             </Suspense>
           </main>
@@ -94,5 +86,3 @@ export function HomeClient() {
     </SidebarProvider>
   )
 }
-
-
